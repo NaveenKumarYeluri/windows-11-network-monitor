@@ -69,7 +69,7 @@ Windows 11 removed Deskband taskbar extensions, so there's no official way to in
 ## Requirements
 
 - Windows 10 1809+ / Windows 11 (build 19041+)
-- [NET 8 SDK](https://dotnet.microsoft.com/download) (for building from source)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download) (for building from source)
 - No admin rights required
 
 ## Install
@@ -141,14 +141,14 @@ WifiService (Ping latency + WiFi SSID/signal via wlanapi)
 UpdateChecker (GitHub Releases API → tray balloon)
 ```
 
-For the full picture (data flow, auto-detect logic, per-app attribution math) see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+For the full picture (data flow, auto-detect logic, per-app attribution math) see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). For AI assistants and contributors, see [AGENTS.md](AGENTS.md) and [docs/AUDIT_AND_BUGS.md](docs/AUDIT_AND_BUGS.md).
 
 ## Tech Stack
 
 | Layer        | Choice                                      |
 | ------------ | ------------------------------------------- |
-| Language     | C# .NET 8                                   |
-| UI           | WinUI 3 (Windows App SDK 1.7.250310001)      |
+| Language     | C# .NET 11                                  |
+| UI           | WinUI 3 (Windows App SDK 2.7.2)             |
 | Network      | `System.Net.NetworkInformation` + Win32 `iphlpapi` / `shell32` |
 | Graph        | Custom Canvas/Polyline (v1, zero deps) — LiveChartsCore planned |
 | Build        | GitHub Actions (`windows-2022`, MSBuild)      |
@@ -188,10 +188,10 @@ Suggested citation: *Naveen Kumar Yeluri (2026), Windows 11 Network Monitor, MIT
 **Inspiration (concepts only, no code reused):** TrafficMonitor, GlassWire, XMeters.
 
 **Dependencies (NuGet, used as binaries — not copied into source):**
-- `.NET 8` (runtime/SDK) — MIT
-- `Microsoft.WindowsAppSDK 1.7.250310001` (WinUI 3) — MIT
-- `CommunityToolkit.Mvvm 8.2.2` (`ObservableObject`) — MIT
-- `System.Drawing.Common 8.0.0` (tray icon drawing) — MIT
+- `.NET 11` (runtime/SDK) — MIT
+- `Microsoft.WindowsAppSDK 2.7.2` (WinUI 3) — MIT
+- `CommunityToolkit.Mvvm 8.4.2` (`ObservableObject`) — MIT
+- `System.Drawing.Common 11.0.1` (tray icon drawing) — MIT
 
 **System APIs used (no code copied):** `System.Net.NetworkInformation`, Win32 `iphlpapi.dll` (`GetExtendedTcpTable`/`GetExtendedUdpTable` for per-process connection enumeration), `shell32.dll` (`Shell_NotifyIcon`), `user32.dll` (`SetWindowSubclass`/`DefSubclassProc` for tray message routing, `GetDpiForWindow`), `wlanapi.dll` (`WlanQueryInterface` CURRENT_CONNECTION for SSID + signal %), `comctl32.dll`.
 

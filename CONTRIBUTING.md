@@ -15,7 +15,8 @@
 
 ## Code style
 
-- C# .NET 8, nullable + implicit usings enabled
-- Async where I/O bound, no `async void`
+- C# / .NET 11, nullable + implicit usings enabled
+- Async where I/O bound, no `async void` (except WinUI event handlers)
 - Services under `Services/`, models under `Models/`, windows under `Views/`
 - File-scoped namespaces
+- See [AGENTS.md](AGENTS.md) for architecture rules, build commands, and known WinUI 3/Win32 gotchas
