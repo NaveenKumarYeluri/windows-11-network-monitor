@@ -11,12 +11,12 @@ jobs:
   release:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - name: Setup .NET 8
+      - name: Setup .NET 11
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '11.0.x'
 
       - name: Setup MSBuild (WinUI XAML compiler needs full-framework MSBuild)
         uses: microsoft/setup-msbuild@v3
