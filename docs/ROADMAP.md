@@ -1,6 +1,30 @@
 # Roadmap
 
 ## Shipped
+### v1.7.0 (via GitHub Releases — folder zip)
+- [x] Platform & dependency modernization:
+      - Upgraded target framework to **`.NET 11`** (`net11.0-windows10.0.19041.0`, `LangVersion: latest`)
+      - Upgraded `Microsoft.WindowsAppSDK` to **`2.7.2`**, `CommunityToolkit.Mvvm` to **`8.4.2`**, and `System.Drawing.Common` to **`11.0.1`**
+      - Migrated `AppSettings` `[ObservableProperty]` fields to AOT/WinRT-compatible `partial` properties (fixes all `MVVMTK0045` warnings)
+      - Upgraded GitHub Actions workflows to `windows-2025` (VS 2026 / MSBuild 18) and `actions/checkout@v7`
+- [x] Security hardening:
+      - Validated GitHub Releases `html_url` (HTTPS + repo prefix) before `Process.Start`
+      - Atomic temp-file + `File.Move` writes for `settings.json` and `usage-history.json`
+      - Shared `static readonly HttpClient` in `UpdateChecker`
+      - Guarded `TrayIconService.Log` behind `#if DEBUG` with a 256 KB cap
+- [x] Bug fixes:
+      - Fixed `HudWindow._repositionTimer` leak on close
+      - Prevented duplicate `SettingsWindow` instances (`BringToFront()`)
+      - Fixed midnight rollover ordering (`ResetDailyIfNeeded()` before adding deltas)
+      - Removed redundant duplicate startup ICMP ping in `LatencyLoopAsync()`
+      - Removed dead code and duplicate `DateTime.Now` call in `HistoryStore.AddPerAppDelta()`
+- [x] Performance optimizations:
+      - 1 Hz tray redraw throttle, skip-if-unchanged GDI cache, and reused `Font`/`SolidBrush`
+      - O(1) running sums in `SpeedHistory`
+      - Cached graph gradient brushes, gridlines, and status dot brushes; O(n) sliding-window moving average
+      - Skipped redundant `SetWindowLong` calls in `HudWindow`, reused `StringBuilder` in `EnumWindows`, pre-sized `List<AppUsage>`
+- [x] Added `AGENTS.md` and `docs/AUDIT_AND_BUGS.md` for AI assistants and contributors
+
 ### v1.6.1 (via GitHub Releases — folder zip)
 - [x] HUD Transparency & Corner Radius Rendering:
       - Enabled native Desktop Acrylic backdrop (`DesktopAcrylicBackdrop` and DWM `DWMSBT_TRANSIENTWINDOW`) for the HUD window, allowing true glass-like transparency over the Windows 11 taskbar without black box bleed-through.
