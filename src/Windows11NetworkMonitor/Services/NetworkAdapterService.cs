@@ -78,8 +78,10 @@ public sealed class NetworkAdapterService : IDisposable
             if (ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
             // .NET 9+/11 passes GAA_FLAG_INCLUDE_ALL_INTERFACES on Windows, which
             // surfaces NotPresent phantom adapters, NDIS lightweight filters, and
-            // hidden tunnel pseudo-interfaces (20-80+ entries).
-            if (ni.OperationalStatus == OperationalStatus.NotPresent) continue;
+            // hidden tunnel/WWAN pseudo-interfaces (20-80+ entries).
+            if (ni.OperationalStatus is OperationalStatus.NotPresent or OperationalStatus.Unknown or OperationalStatus.LowerLayerDown) continue;
+            if (ni.OperationalStatus != OperationalStatus.Up
+                && ni.NetworkInterfaceType is NetworkInterfaceType.Wwanpp or NetworkInterfaceType.Wwanpp2) continue;
             if (!_settings.IncludeVirtualAdapters && (ni.NetworkInterfaceType == NetworkInterfaceType.Tunnel || IsVirtual(ni))) continue;
             if (!seen.Add(ni.Id)) continue;
 
