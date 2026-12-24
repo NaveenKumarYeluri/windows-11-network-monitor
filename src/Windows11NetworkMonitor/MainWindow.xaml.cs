@@ -249,12 +249,12 @@ public sealed partial class MainWindow : Window
         var paused = _settings.TrackingPaused;
         var downDelta = paused ? 0 : (long)(down * elapsedSecs);
         var upDelta = paused ? 0 : (long)(up * elapsedSecs);
+        _settings.ResetDailyIfNeeded();
         _settings.SessionDownloadBytes += downDelta;
         _settings.SessionUploadBytes += upDelta;
         _historyStore.AddDelta(downDelta, upDelta);
         _settings.DailyDownloadBytes += downDelta;
         _settings.DailyUploadBytes += upDelta;
-        _settings.ResetDailyIfNeeded();
         if (!paused) CheckDailyAlert();
         _perAppTracker.TrackPerApp = _settings.TrackPerApp;
         ++_pollTick;
@@ -942,7 +942,6 @@ public sealed partial class MainWindow : Window
     {
         try
         {
-            _latencyMs = await WifiService.PingAsync();
             while (true)
             {
                 _latencyMs = await WifiService.PingAsync();
@@ -1043,6 +1042,11 @@ public sealed partial class MainWindow : Window
 
     public void ShowSettings()
     {
+        if (_settingsWin is not null)
+        {
+            _settingsWin.BringToFront();
+            return;
+        }
         var adapters = _adapters.GetAdapters();
         _settingsWin = new SettingsWindow(_settings, adapters, _historyStore, () =>
         {

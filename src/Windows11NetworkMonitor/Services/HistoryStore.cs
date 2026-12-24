@@ -69,9 +69,9 @@ public sealed class HistoryStore
         if (string.IsNullOrWhiteSpace(app) || (downDelta == 0 && upDelta == 0)) return;
         lock (_sync)
         {
-            var key = DateOnly.FromDateTime(DateTime.Now).ToString("yyyy-MM-dd");
+            var today = DateOnly.FromDateTime(DateTime.Now);
             if (!_perApp.TryGetValue(app, out var days)) { days = new(); _perApp[app] = days; }
-            AddDay(days, DateOnly.FromDateTime(DateTime.Now), downDelta, upDelta);
+            AddDay(days, today, downDelta, upDelta);
             if (++_writesSinceSave >= 30) Save();
         }
     }

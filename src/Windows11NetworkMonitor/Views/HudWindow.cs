@@ -169,6 +169,8 @@ public sealed class HudWindow : Window
             EnsureWindowTransparency();
             Reposition();
         };
+
+        Closed += (_, _) => _repositionTimer.Stop();
     }
 
     private void EnsureWindowTransparency()
