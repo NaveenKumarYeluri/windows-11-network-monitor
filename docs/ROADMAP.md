@@ -1,6 +1,9 @@
 # Roadmap
 
 ## Shipped
+### v1.7.4 (via GitHub Releases — self-contained & framework-dependent zips)
+- [x] Filtered `Unknown`/`LowerLayerDown` and non-connected `Wwanpp`/`Wwanpp2` (`Cellular`) interfaces so phantom `Cellular 2..17` mobile broadband entries no longer clutter the Adapters list on `.NET 11` (connected cellular adapters still appear automatically).
+
 ### v1.7.3 (via GitHub Releases — self-contained & framework-dependent zips)
 - [x] Added framework-dependent (`-framework-dependent.zip`) release asset using the installed `.NET 11` runtime (`SelfContained=false`, `WindowsAppSDKSelfContained=true`) alongside the self-contained zip.
 
