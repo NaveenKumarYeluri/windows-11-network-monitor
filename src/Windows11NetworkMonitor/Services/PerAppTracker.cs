@@ -50,7 +50,7 @@ public sealed class PerAppTracker
         CountUdp(counts, AF_INET6);
 
         var nowTicks = Environment.TickCount64;
-        var list = new List<AppUsage>();
+        var list = new List<AppUsage>(counts.Count);
         foreach (var kv in counts)
         {
             string name;

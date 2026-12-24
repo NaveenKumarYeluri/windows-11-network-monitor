@@ -52,10 +52,11 @@ public partial class App : Application
         // instance's tray subclass handles it via ShowFromTray, which copes
         // with the window being hidden to tray.
         IntPtr found = IntPtr.Zero;
+        var sb = new System.Text.StringBuilder(256);
         EnumWindows((h, l) =>
         {
-            var sb = new System.Text.StringBuilder(256);
-            GetWindowText(h, sb, 256);
+            sb.Clear();
+            GetWindowText(h, sb, sb.Capacity);
             if (sb.ToString() == "Windows 11 Network Monitor") { found = h; return false; }
             return true;
         }, IntPtr.Zero);

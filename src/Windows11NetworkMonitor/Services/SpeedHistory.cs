@@ -23,6 +23,8 @@ public sealed class SpeedHistory
 
     private double _peakDownloadBps;
     private double _peakUploadBps;
+    private double _sumDownloadBps;
+    private double _sumUploadBps;
     private double _avgDownloadBps;
     private double _avgUploadBps;
 
@@ -33,14 +35,21 @@ public sealed class SpeedHistory
         lock (_sync)
         {
             _samples.Enqueue(sample);
-            while (_samples.Count > _capacity) _samples.Dequeue();
+            _sumDownloadBps += sample.DownloadBps;
+            _sumUploadBps += sample.UploadBps;
+            while (_samples.Count > _capacity)
+            {
+                var dropped = _samples.Dequeue();
+                _sumDownloadBps -= dropped.DownloadBps;
+                _sumUploadBps -= dropped.UploadBps;
+            }
 
             _peakDownloadBps = Math.Max(_peakDownloadBps, sample.DownloadBps);
             _peakUploadBps = Math.Max(_peakUploadBps, sample.UploadBps);
             if (_samples.Count > 0)
             {
-                _avgDownloadBps = _samples.Average(s => s.DownloadBps);
-                _avgUploadBps = _samples.Average(s => s.UploadBps);
+                _avgDownloadBps = Math.Max(0, _sumDownloadBps / _samples.Count);
+                _avgUploadBps = Math.Max(0, _sumUploadBps / _samples.Count);
             }
         }
     }

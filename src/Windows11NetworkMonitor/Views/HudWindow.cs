@@ -470,8 +470,10 @@ public sealed class HudWindow : Window
                     }
                 }
 
+                const int requiredEx = WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW;
                 var ex = GetWindowLong(hwndSelf, GWL_EXSTYLE);
-                SetWindowLong(hwndSelf, GWL_EXSTYLE, ex | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW);
+                if ((ex & requiredEx) != requiredEx)
+                    SetWindowLong(hwndSelf, GWL_EXSTYLE, ex | requiredEx);
                 SetWindowPos(hwndSelf, HWND_TOPMOST, 0, 0, 0, 0,
                     SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW | SWP_NOACTIVATE);
 

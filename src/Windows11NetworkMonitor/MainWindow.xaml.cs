@@ -53,6 +53,13 @@ public sealed partial class MainWindow : Window
     // --- Live graph revamp state ---
     private int _graphRangeSeconds = 60; // 60 / 300 / 900 via the range selector
     private IReadOnlyList<SpeedSample> _graphSamples = Array.Empty<SpeedSample>(); // samples currently drawn (hover maps onto these)
+    private double _lastGridWidth;
+    private double _lastGridHeight;
+    private Brush? _downGradientBrush;
+    private Brush? _upGradientBrush;
+    private bool? _lastOnlineState;
+    private SolidColorBrush? _onlineDotBrush;
+    private SolidColorBrush? _offlineDotBrush;
 
     // --- Statistics & trends state (phase 2) ---
     private int _statsRangeDays = 30; // 7 / 30 / 90 via the stats range selector
@@ -318,14 +325,20 @@ public sealed partial class MainWindow : Window
             AdapterText.Text = active is null ? "No active adapter" : $"{active.Name} ({(active.IsWiFi ? "WiFi" : active.IsEthernet ? "Ethernet" : "Other")})";
             LatencyText.Text = _latencyMs >= 0 ? $"Latency: {_latencyMs} ms" : "Latency: -- ms";
             // Status chips: connection state + pause indicator.
+            var isOnline = active is not null;
+            if (_lastOnlineState != isOnline)
+            {
+                _lastOnlineState = isOnline;
+                _onlineDotBrush ??= new SolidColorBrush(Windows.UI.Color.FromArgb(0xFF, 0x6B, 0xB6, 0x78));
+                _offlineDotBrush ??= new SolidColorBrush(Windows.UI.Color.FromArgb(0xFF, 0x88, 0x88, 0x88));
+                StatusDot.Fill = isOnline ? _onlineDotBrush : _offlineDotBrush;
+            }
             if (active is not null)
             {
-                StatusDot.Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(0xFF, 0x6B, 0xB6, 0x78));
                 StatusChipText.Text = $"Online · {(active.IsWiFi ? "WiFi" : active.IsEthernet ? "Ethernet" : active.Name)}";
             }
             else
             {
-                StatusDot.Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(0xFF, 0x88, 0x88, 0x88));
                 StatusChipText.Text = "No active adapter";
             }
             PausedChip.Visibility = paused ? Visibility.Visible : Visibility.Collapsed;
@@ -523,13 +536,17 @@ public sealed partial class MainWindow : Window
             canvas.Children.Add(marker);
         }
 
-        // 7-day moving-average trend line over the daily totals (full windows only).
-        var totals = rows.Select(r => (double)(r.Down + r.Up)).ToList();
+        // 7-day moving-average trend line over the daily totals (O(n) sliding window, full windows only).
         const int maWindow = 7;
         var maPts = new List<Point>();
-        for (var i = maWindow - 1; i < totals.Count; i++)
+        double windowSum = 0;
+        for (var i = 0; i < rows.Count; i++)
         {
-            maPts.Add(new Point(i * slot + slot / 2, yBase - barH * (totals.Skip(i - maWindow + 1).Take(maWindow).Average()) / maxBytesSafe));
+            windowSum += rows[i].Down + rows[i].Up;
+            if (i >= maWindow)
+                windowSum -= rows[i - maWindow].Down + rows[i - maWindow].Up;
+            if (i >= maWindow - 1)
+                maPts.Add(new Point(i * slot + slot / 2, yBase - barH * (windowSum / maWindow) / maxBytesSafe));
         }
         if (maPts.Count >= 2)
         {
@@ -781,14 +798,14 @@ public sealed partial class MainWindow : Window
         foreach (var p in pts) downPts.Add(p);
         DownLine.Points = downPts;
         DownArea.Data = downGeo;
-        DownArea.Fill = MakeGradientFill("#0078D4");
+        DownArea.Fill = _downGradientBrush ??= MakeGradientFill("#0078D4");
 
         var upGeo = BuildSmoothGeometry(ptsUp, height, closeToBottom: true);
         var upPts = new PointCollection();
         foreach (var p in ptsUp) upPts.Add(p);
         UpLine.Points = upPts;
         UpArea.Data = upGeo;
-        UpArea.Fill = MakeGradientFill("#D83B01");
+        UpArea.Fill = _upGradientBrush ??= MakeGradientFill("#D83B01");
 
         HideHover();
     }
@@ -806,6 +823,11 @@ public sealed partial class MainWindow : Window
     /// <summary>Dashed gridlines at 25/50/75% (baseline included via border styling).</summary>
     private void BuildGrid(double width, double height)
     {
+        if (Math.Abs(width - _lastGridWidth) < 0.5 && Math.Abs(height - _lastGridHeight) < 0.5 && GraphGrid.Children.Count > 0)
+            return;
+        _lastGridWidth = width;
+        _lastGridHeight = height;
+
         GraphGrid.Children.Clear();
         for (var f = 0.25; f <= 0.75; f += 0.25)
         {

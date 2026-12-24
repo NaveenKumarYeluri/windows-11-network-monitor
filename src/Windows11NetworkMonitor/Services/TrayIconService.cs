@@ -143,6 +143,11 @@ public sealed class TrayIconService : IDisposable
     private int _iconRingIndex;
     private Icon? _baseIcon;   // REAL icon for the initial NIM_ADD - SystemIcons.Application.Handle is invalid in .NET 8 and poisons the registration
     private IntPtr _baseIconDrawnHandle;
+    private Font? _iconFont;
+    private SolidBrush? _iconBrush;
+    private string _lastLine1 = string.Empty;
+    private string _lastLine2 = string.Empty;
+    private long _lastUpdateTick;
     private bool _added;
     private uint _taskbarCreatedMsg;
     public bool IsVisible => _added;
@@ -373,9 +378,24 @@ public sealed class TrayIconService : IDisposable
     public void Update(double downBps, double upBps)
     {
         if (!_added) return;
+        var now = Environment.TickCount64;
+        if (now - _lastUpdateTick < 950) return; // throttle tray redraws to <= 1 Hz
+
         var (downVal, downUnit) = SplitShort(downBps);
         var (upVal, upUnit) = SplitShort(upBps);
-        var icon = DrawIcon($"{downVal}{downUnit}", $"{upVal}{upUnit}");
+        var line1 = $"{downVal}{downUnit}";
+        var line2 = $"{upVal}{upUnit}";
+        if (string.Equals(line1, _lastLine1, StringComparison.Ordinal)
+            && string.Equals(line2, _lastLine2, StringComparison.Ordinal))
+        {
+            _lastUpdateTick = now;
+            return;
+        }
+        _lastUpdateTick = now;
+        _lastLine1 = line1;
+        _lastLine2 = line2;
+
+        var icon = DrawIcon(line1, line2);
         var data = new NOTIFYICONDATA
         {
             cbSize = (uint)Marshal.SizeOf<NOTIFYICONDATA>(),
@@ -416,16 +436,16 @@ public sealed class TrayIconService : IDisposable
     /// <summary>Draws the two metric lines. Caller MUST DestroyIcon the resulting handle.</summary>
     internal Icon DrawIcon(string line1, string line2)
     {
+        _iconFont ??= new Font("Segoe UI", 13f, FontStyle.Bold);
+        _iconBrush ??= new SolidBrush(Color.White);
         using var bmp = new Bitmap(64, 64);
         using (var g = Graphics.FromImage(bmp))
         {
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(Color.FromArgb(30, 30, 30));
-            using var font = new Font("Segoe UI", 13f, FontStyle.Bold);
-            using var brush = new SolidBrush(Color.White);
-            g.DrawString(line1, font, brush, 2, 12);
-            g.DrawString(line2, font, brush, 2, 34);
+            g.DrawString(line1, _iconFont, _iconBrush, 2, 12);
+            g.DrawString(line2, _iconFont, _iconBrush, 2, 34);
         }
         return Icon.FromHandle(bmp.GetHicon()); // not owned → destroyed explicitly by caller
     }
@@ -441,5 +461,7 @@ public sealed class TrayIconService : IDisposable
             _baseIconDrawnHandle = IntPtr.Zero;
         }
         if (_baseIcon is not null) { _baseIcon.Dispose(); _baseIcon = null; }
+        if (_iconFont is not null) { _iconFont.Dispose(); _iconFont = null; }
+        if (_iconBrush is not null) { _iconBrush.Dispose(); _iconBrush = null; }
     }
 }
