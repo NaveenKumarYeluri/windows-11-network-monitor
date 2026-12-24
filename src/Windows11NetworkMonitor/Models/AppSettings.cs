@@ -5,114 +5,116 @@ namespace Windows11NetworkMonitor.Models;
 public sealed partial class AppSettings : ObservableObject
 {
     [ObservableProperty]
-    private string adapterMode = "Auto"; // Auto | Combined | <adapterId>
+    public partial string AdapterMode { get; set; } = "Auto"; // Auto | Combined | <adapterId>
 
     [ObservableProperty]
-    private int pollIntervalMs = 1000;
+    public partial int PollIntervalMs { get; set; } = 1000;
 
     [ObservableProperty]
-    private bool showTaskbarHud = true;
+    public partial bool ShowTaskbarHud { get; set; } = true;
 
     [ObservableProperty]
-    private bool showGraph = true;
+    public partial bool ShowGraph { get; set; } = true;
 
     [ObservableProperty]
-    private bool includeVirtualAdapters = false;
+    public partial bool IncludeVirtualAdapters { get; set; } = false;
 
     [ObservableProperty]
-    private bool startWithWindows = false;
+    public partial bool StartWithWindows { get; set; } = false;
 
     [ObservableProperty]
-    private bool darkMode = false;
+    public partial bool DarkMode { get; set; } = false;
 
     [ObservableProperty]
-    private string themeMode = "System"; // System | Light | Dark
+    public partial string ThemeMode { get; set; } = "System"; // System | Light | Dark
 
     [ObservableProperty]
-    private int historyRetentionDays = 90;
+    public partial int HistoryRetentionDays { get; set; } = 90;
 
     [ObservableProperty]
-    private bool trackPerApp = true;
+    public partial bool TrackPerApp { get; set; } = true;
 
     // Pause semantics: stop accumulating session/daily/history/per-app counters only.
     // Live speed display, graph, tray and HUD keep updating so the link stays visible.
     [ObservableProperty]
-    private bool trackingPaused = false;
+    public partial bool TrackingPaused { get; set; } = false;
 
     // Daily usage alert. 0 = disabled; the limit counts download + upload combined.
     [ObservableProperty]
-    private double dailyLimitGB = 0;    // Alert bookkeeping (persisted so restarts don't re-nag): highest threshold
+    public partial double DailyLimitGB { get; set; } = 0;
+
+    // Alert bookkeeping (persisted so restarts don't re-nag): highest threshold
     // announced (0 none, 1 = 90%, 2 = 100%) and the day it was announced for.
     [ObservableProperty]
-    private int dailyAlertStage;
+    public partial int DailyAlertStage { get; set; }
 
     [ObservableProperty]
-    private DateOnly dailyAlertDate = DateOnly.FromDateTime(DateTime.Now);
+    public partial DateOnly DailyAlertDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
 
     // HUD placement (relative / absolute offsets in DIPs)
     [ObservableProperty]
-    private int hudOffsetX = 0;
+    public partial int HudOffsetX { get; set; } = 0;
 
     [ObservableProperty]
-    private int hudOffsetY = 0;
+    public partial int HudOffsetY { get; set; } = 0;
 
     [ObservableProperty]
-    private string hudDock = "Bottom"; // Bottom | Bottom-Left | Bottom-Center | Top | Top-Left | Top-Right | Left | Right
+    public partial string HudDock { get; set; } = "Bottom"; // Bottom | Bottom-Left | Bottom-Center | Top | Top-Left | Top-Right | Left | Right
 
     // HUD appearance & customisations
     [ObservableProperty]
-    private string hudFontFamily = "Segoe UI";
+    public partial string HudFontFamily { get; set; } = "Segoe UI";
 
     [ObservableProperty]
-    private double hudFontSize = 11;
+    public partial double HudFontSize { get; set; } = 11;
 
     [ObservableProperty]
-    private string hudFontWeight = "Normal"; // Normal | SemiBold | Bold
+    public partial string HudFontWeight { get; set; } = "Normal"; // Normal | SemiBold | Bold
 
     [ObservableProperty]
-    private string hudColorScheme = "Auto"; // Auto | CleanWhite | FrostWhite | ArcticWhite | PearlLight | WhiteCard | White | Cyan | Green | Amber | Violet | Custom
+    public partial string HudColorScheme { get; set; } = "Auto"; // Auto | CleanWhite | FrostWhite | ArcticWhite | PearlLight | WhiteCard | White | Cyan | Green | Amber | Violet | Custom
 
     [ObservableProperty]
-    private string hudTextColor = ""; // Hex (e.g. #FFFFFF) or empty for theme/auto
+    public partial string HudTextColor { get; set; } = ""; // Hex (e.g. #FFFFFF) or empty for theme/auto
 
     [ObservableProperty]
-    private string hudDownColor = ""; // Hex for download speed (e.g. #38BDF8) or empty
+    public partial string HudDownColor { get; set; } = ""; // Hex for download speed (e.g. #38BDF8) or empty
 
     [ObservableProperty]
-    private string hudUpColor = ""; // Hex for upload speed (e.g. #4ADE80) or empty
+    public partial string HudUpColor { get; set; } = ""; // Hex for upload speed (e.g. #4ADE80) or empty
 
     [ObservableProperty]
-    private string hudBgColor = ""; // Hex for background (e.g. #000000) or empty for auto
+    public partial string HudBgColor { get; set; } = ""; // Hex for background (e.g. #000000) or empty for auto
 
     [ObservableProperty]
-    private double hudBgOpacity = 0.75; // 0.0 (transparent) to 1.0 (opaque)
+    public partial double HudBgOpacity { get; set; } = 0.75; // 0.0 (transparent) to 1.0 (opaque)
 
     [ObservableProperty]
-    private double hudCornerRadius = 6; // 0 to 20 DIPs
+    public partial double HudCornerRadius { get; set; } = 6; // 0 to 20 DIPs
 
     [ObservableProperty]
-    private bool hudShowBorder = false;
+    public partial bool HudShowBorder { get; set; } = false;
 
     [ObservableProperty]
-    private string hudBorderColor = ""; // Hex or empty
+    public partial string HudBorderColor { get; set; } = ""; // Hex or empty
 
     [ObservableProperty]
-    private bool hudCompact = false; // Compact format: ↓12M ↑2M
+    public partial bool HudCompact { get; set; } = false; // Compact format: ↓12M ↑2M
 
     [ObservableProperty]
-    private long sessionDownloadBytes;
+    public partial long SessionDownloadBytes { get; set; }
 
     [ObservableProperty]
-    private long sessionUploadBytes;
+    public partial long SessionUploadBytes { get; set; }
 
     [ObservableProperty]
-    private long dailyDownloadBytes;
+    public partial long DailyDownloadBytes { get; set; }
 
     [ObservableProperty]
-    private long dailyUploadBytes;
+    public partial long DailyUploadBytes { get; set; }
 
     [ObservableProperty]
-    private DateOnly dailyDate = DateOnly.FromDateTime(DateTime.Now);
+    public partial DateOnly DailyDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
 
     public void ResetDailyIfNeeded()
     {
