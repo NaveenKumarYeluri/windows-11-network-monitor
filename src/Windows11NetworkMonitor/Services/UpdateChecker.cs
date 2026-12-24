@@ -14,7 +14,25 @@ public sealed class UpdateChecker
     public const string RepoOwner = "NaveenKumarYeluri";
     public const string RepoName = "windows-11-network-monitor";
 
+    private static readonly string ExpectedRepoPrefix = $"https://github.com/{RepoOwner}/{RepoName}/";
+    private static readonly HttpClient SharedHttp = CreateHttpClient();
+
     public static string ReleasesUrl => $"https://github.com/{RepoOwner}/{RepoName}/releases/latest";
+
+    private static HttpClient CreateHttpClient()
+    {
+        var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd($"Windows11NetworkMonitor/{CurrentVersion().ToString(3)}");
+        return http;
+    }
+
+    public static bool IsTrustedReleaseUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return false;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false;
+        return string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
+            && uri.OriginalString.StartsWith(ExpectedRepoPrefix, StringComparison.OrdinalIgnoreCase);
+    }
 
     /// <summary>Tag + URL of a newer release, or null when up-to-date.</summary>
     public sealed record UpdateInfo(string Tag, string Url);
@@ -33,11 +51,8 @@ public sealed class UpdateChecker
         try
         {
             var current = CurrentVersion();
-            using var http = new HttpClient();
-            http.Timeout = TimeSpan.FromSeconds(10);
-            http.DefaultRequestHeaders.UserAgent.ParseAdd($"Windows11NetworkMonitor/{current.ToString(3)}");
 
-            using var response = await http.GetAsync(
+            using var response = await SharedHttp.GetAsync(
                 $"https://api.github.com/repos/{RepoOwner}/{RepoName}/releases/latest").ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) return null;
 
@@ -51,9 +66,10 @@ public sealed class UpdateChecker
 
             if (ParseTag(tag) is not { } remote || remote <= current) return null;
 
-            var url = root.TryGetProperty("html_url", out var u) && u.ValueKind == JsonValueKind.String
+            var rawUrl = root.TryGetProperty("html_url", out var u) && u.ValueKind == JsonValueKind.String
                 ? u.GetString() : null;
-            return new UpdateInfo(tag, string.IsNullOrWhiteSpace(url) ? ReleasesUrl : url);
+            var safeUrl = IsTrustedReleaseUrl(rawUrl) ? rawUrl! : ReleasesUrl;
+            return new UpdateInfo(tag, safeUrl);
         }
         catch
         {

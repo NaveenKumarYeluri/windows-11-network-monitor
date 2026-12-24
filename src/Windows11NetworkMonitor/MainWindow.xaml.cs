@@ -196,7 +196,7 @@ public sealed partial class MainWindow : Window
 
     private void OpenReleasePage()
     {
-        var url = _releaseUrl ?? UpdateChecker.ReleasesUrl;
+        var url = UpdateChecker.IsTrustedReleaseUrl(_releaseUrl) ? _releaseUrl! : UpdateChecker.ReleasesUrl;
         try
         {
             Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });

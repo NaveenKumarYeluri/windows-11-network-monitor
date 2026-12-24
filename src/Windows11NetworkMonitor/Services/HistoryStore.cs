@@ -167,7 +167,9 @@ public sealed class HistoryStore
             {
                 Directory.CreateDirectory(Dir);
                 var payload = new HistoryFile { Days = _data, Apps = _perApp };
-                System.IO.File.WriteAllText(FilePath, JsonSerializer.Serialize(payload, JsonOpts));
+                var tmpPath = FilePath + ".tmp";
+                System.IO.File.WriteAllText(tmpPath, JsonSerializer.Serialize(payload, JsonOpts));
+                System.IO.File.Move(tmpPath, FilePath, overwrite: true);
             }
             catch { }
         }

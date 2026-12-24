@@ -34,7 +34,9 @@ public sealed class SettingsService
         lock (SaveLock)
         {
             Directory.CreateDirectory(Dir);
-            System.IO.File.WriteAllText(SettingsPath, JsonSerializer.Serialize(settings, JsonOpts));
+            var tmpPath = SettingsPath + ".tmp";
+            System.IO.File.WriteAllText(tmpPath, JsonSerializer.Serialize(settings, JsonOpts));
+            System.IO.File.Move(tmpPath, SettingsPath, overwrite: true);
         }
     }
 

@@ -65,16 +65,21 @@ public sealed class TrayIconService : IDisposable
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern bool Shell_NotifyIcon(uint dwMessage, ref NOTIFYICONDATA lpData);
 
-    /// <summary>Temporary diagnostics: append one line to tray-debug.log next to the settings.</summary>
+    /// <summary>Diagnostics (Debug builds only, capped at 256 KB): append one line to tray-debug.log next to settings.</summary>
     internal static void Log(string line)
     {
+#if DEBUG
         try
         {
             var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Windows11NetworkMonitor");
             Directory.CreateDirectory(dir);
-            File.AppendAllText(Path.Combine(dir, "tray-debug.log"), $"{DateTime.Now:HH:mm:ss.fff} {line}\r\n");
+            var logPath = Path.Combine(dir, "tray-debug.log");
+            if (File.Exists(logPath) && new FileInfo(logPath).Length > 256 * 1024)
+                File.WriteAllText(logPath, string.Empty);
+            File.AppendAllText(logPath, $"{DateTime.Now:HH:mm:ss.fff} {line}\r\n");
         }
         catch { }
+#endif
     }
 
     // --- WndProc subclassing (comctl32) so tray messages actually reach us ---
