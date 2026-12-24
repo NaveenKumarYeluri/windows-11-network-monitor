@@ -1,6 +1,9 @@
 # Roadmap
 
 ## Shipped
+### v1.7.3 (via GitHub Releases — self-contained & framework-dependent zips)
+- [x] Added framework-dependent (`-framework-dependent.zip`) release asset using the installed `.NET 11` runtime (`SelfContained=false`, `WindowsAppSDKSelfContained=true`) alongside the self-contained zip.
+
 ### v1.7.2 (via GitHub Releases — folder zip)
 - [x] Renamed HUD theme presets to Indian names (preserving internal `Tag` values for backwards compatibility with existing `settings.json`): Swetha, Himani, Neelgiri, Moti, Chandan, Raat, Mayura Cyan, Panna Green, Kesari Amber, and Jamuni Violet.
 
