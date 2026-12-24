@@ -26,7 +26,9 @@ Welcome! This file gives AI assistants (and new contributors) everything needed 
   msbuild src/Windows11NetworkMonitor/Windows11NetworkMonitor.csproj /p:Configuration=Release /p:Platform=x64 /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:WindowsAppSDKSelfContained=true /p:PublishDir=./publish/ /t:Publish /verbosity:m
   ```
 - **Never enable single-file publish** (`PublishSingleFile=true`): WinUI 3 unpackaged apps crash on launch with `0x80040111`.
-- **Current local environment note (Dec 2026):** `.NET 11.0.1` *runtime* is installed in `C:\Program Files\dotnet`, while `.NET SDK 8.0.412` is in `%LOCALAPPDATA%\dotnet`. Building `net11.0-windows10.0.19041.0` requires installing the `.NET 11 SDK` (CI installs it via `actions/setup-dotnet@v6`).
+- **Workflow & local machine note (Dec 2026):**
+  - Full builds and publishes are intended to run on **GitHub Actions** (CI installs the `.NET 11 SDK` via `actions/setup-dotnet@v6`).
+  - The local system currently has only the **`.NET 11.0.1` runtime** (no `.NET 11 SDK`), so keep local work lightweight (edits, audits, git, docs). For light local testing without installing a full SDK, download/extract a portable build (from CI artifacts or Releases) into `%TEMP%` and run it directly.
 
 ## Repository Map
 
