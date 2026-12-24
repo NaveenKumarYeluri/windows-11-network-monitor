@@ -1,6 +1,9 @@
 # Roadmap
 
 ## Shipped
+### v1.7.1 (via GitHub Releases — folder zip)
+- [x] Filtered `OperationalStatus.NotPresent` phantom adapters, `NetworkInterfaceType.Tunnel` pseudo-interfaces, duplicate IDs, and NDIS/filter/WAN Miniport/debug/docker noise surfaced by `.NET 9+/11`'s `GAA_FLAG_INCLUDE_ALL_INTERFACES` behavior in `NetworkAdapterService.GetAdapters()` (fixes 20+ extra entries in the Adapters list on v1.7.0).
+
 ### v1.7.0 (via GitHub Releases — folder zip)
 - [x] Platform & dependency modernization:
       - Upgraded target framework to **`.NET 11`** (`net11.0-windows10.0.19041.0`, `LangVersion: latest`)
