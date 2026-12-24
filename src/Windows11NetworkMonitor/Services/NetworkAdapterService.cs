@@ -72,10 +72,16 @@ public sealed class NetworkAdapterService : IDisposable
     public IReadOnlyList<NetworkAdapterInfo> GetAdapters()
     {
         var list = new List<NetworkAdapterInfo>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
         {
             if (ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
-            if (!_settings.IncludeVirtualAdapters && IsVirtual(ni)) continue;
+            // .NET 9+/11 passes GAA_FLAG_INCLUDE_ALL_INTERFACES on Windows, which
+            // surfaces NotPresent phantom adapters, NDIS lightweight filters, and
+            // hidden tunnel pseudo-interfaces (20-80+ entries).
+            if (ni.OperationalStatus == OperationalStatus.NotPresent) continue;
+            if (!_settings.IncludeVirtualAdapters && (ni.NetworkInterfaceType == NetworkInterfaceType.Tunnel || IsVirtual(ni))) continue;
+            if (!seen.Add(ni.Id)) continue;
 
             var ipProps = ni.GetIPProperties();
             var unicast = ipProps.UnicastAddresses.ToList();
@@ -128,7 +134,10 @@ public sealed class NetworkAdapterService : IDisposable
         var n = ni.Name.ToLowerInvariant();
         var d = ni.Description.ToLowerInvariant();
         return n.Contains("vmware") || n.Contains("virtualbox") || n.Contains("hyper-v") || n.Contains("wsl")
-            || d.Contains("vmware") || d.Contains("virtual") || d.Contains("tap") || d.Contains("vpn") || d.Contains("tun");
+            || n.Contains("teredo") || n.Contains("6to4") || n.Contains("ip-https") || n.Contains("docker")
+            || d.Contains("vmware") || d.Contains("virtual") || d.Contains("tap") || d.Contains("vpn") || d.Contains("tun")
+            || d.Contains("filter") || d.Contains("scheduler") || d.Contains("lightweight") || d.Contains("npcap")
+            || d.Contains("pseudo") || d.Contains("kernel debug") || d.Contains("wan miniport") || d.Contains("docker");
     }
 
     public void Dispose()

@@ -85,6 +85,7 @@ docs/
    - Borderless WinUI 3 HUD windows do not round via `DWMWA_WINDOW_CORNER_PREFERENCE` alone; `HudWindow` uses `DesktopAcrylicBackdrop` + `SetWindowRgn(CreateRoundRectRgn(...))` scaled by `GetDpiForWindow`.
    - `Microsoft.UI.ColorHelper` clashes with `ColorHelper`, so our helper is named `AppColorHelper`.
    - Always stop `DispatcherTimer`s on `Window.Closed` (`HudWindow._repositionTimer`).
+   - `.NET 9+/11` passes `GAA_FLAG_INCLUDE_ALL_INTERFACES` in `NetworkInterface.GetAllNetworkInterfaces()`, returning `NotPresent`, tunnel, and NDIS filter pseudo-interfaces — keep those filtered in `NetworkAdapterService.GetAdapters()`.
 5. **Performance expectations:**
    - Keep polling cheap: default 1000 ms (range 250–5000 ms).
    - Keep tray icon redraws throttled to ≤ 1 Hz and skip GDI work when formatted speed text is unchanged.
