@@ -1,6 +1,16 @@
 # Roadmap
 
 ## Shipped
+### v1.7.5 (via GitHub Releases — self-contained & framework-dependent zips)
+- [x] Deep security hardening (SEC-6 through SEC-15):
+      - Added assembly-level `DefaultDllImportSearchPaths(DllImportSearchPath.System32)` to prevent DLL side-loading/hijacking in portable installs
+      - Resolved full system path to `explorer.exe` with `UseShellExecute = false` in CSV export
+      - Hardened `UpdateChecker` with 256 KB response cap, redirect host validation (`api.github.com`), and strict URL checks (`github.com`, HTTPS, default port, no userinfo/control chars)
+      - Verified owning executable path before posting `WM_RESTORE` in single-instance activation
+      - Added buffer-size and row-count bounds checks to `PerAppTracker` and `WifiService` native interop
+      - Added file-size caps and numeric sanitization on loaded `settings.json` and `usage-history.json`, unique GUID temp files with failure cleanup, `RegistryKey` disposal, and raw LF CSV guard
+      - Hardened GitHub Actions workflows with `permissions: contents: read`, `persist-credentials: false`, and `env:` variable passing
+
 ### v1.7.4 (via GitHub Releases — self-contained & framework-dependent zips)
 - [x] Filtered `Unknown`/`LowerLayerDown` and non-connected `Wwanpp`/`Wwanpp2` (`Cellular`) interfaces so phantom `Cellular 2..17` mobile broadband entries no longer clutter the Adapters list on `.NET 11` (connected cellular adapters still appear automatically).
 
