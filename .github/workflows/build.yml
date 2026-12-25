@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ main, master ]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: windows-2025
@@ -17,6 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup .NET 11
         uses: actions/setup-dotnet@v6
@@ -36,7 +41,9 @@ jobs:
         run: dotnet restore Windows11NetworkMonitor.sln
 
       - name: Build (MSBuild.exe for WinUI XAML)
-        run: msbuild Windows11NetworkMonitor.sln /p:Configuration=${{ matrix.configuration }} /p:Platform=x64 /m /verbosity:m
+        env:
+          BUILD_CONFIG: ${{ matrix.configuration }}
+        run: msbuild Windows11NetworkMonitor.sln /p:Configuration=$env:BUILD_CONFIG /p:Platform=x64 /m /verbosity:m
 
       - name: Dump XAML diagnostics (on failure)
         if: failure()
