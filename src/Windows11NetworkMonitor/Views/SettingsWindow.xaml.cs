@@ -570,12 +570,16 @@ public sealed partial class SettingsWindow : Window
             StatusText.Text = $"Exported {rows.Count} rows → {path}";
             try
             {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                var explorerPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+                if (System.IO.File.Exists(explorerPath) && System.IO.File.Exists(path))
                 {
-                    FileName = "explorer.exe",
-                    Arguments = $"/select,\"{path}\"",
-                    UseShellExecute = true
-                });
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = explorerPath,
+                        Arguments = $"/select,\"{path}\"",
+                        UseShellExecute = false
+                    });
+                }
             }
             catch { }
         }
@@ -590,7 +594,7 @@ public sealed partial class SettingsWindow : Window
         if (string.IsNullOrEmpty(value)) return string.Empty;
 
         var trimmed = value.TrimStart();
-        if (trimmed.Length > 0 && (trimmed[0] == '=' || trimmed[0] == '+' || trimmed[0] == '-' || trimmed[0] == '@' || trimmed[0] == '\t' || trimmed[0] == '\r'))
+        if (value[0] == '\n' || (trimmed.Length > 0 && (trimmed[0] == '=' || trimmed[0] == '+' || trimmed[0] == '-' || trimmed[0] == '@' || trimmed[0] == '\t' || trimmed[0] == '\r')))
         {
             value = "'" + value;
         }

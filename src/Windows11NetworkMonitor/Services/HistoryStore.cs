@@ -5,6 +5,7 @@ namespace Windows11NetworkMonitor.Services;
 /// <summary>Daily usage history (device + per-app) with user-controlled retention (default 90 days).</summary>
 public sealed class HistoryStore
 {
+    private const long MaxHistoryFileBytes = 32L * 1024 * 1024; // 32 MB
     private static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Windows11NetworkMonitor");
     private static readonly string FilePath = Path.Combine(Dir, "usage-history.json");
     private static readonly JsonSerializerOptions JsonOpts = new() { WriteIndented = true };
@@ -38,6 +39,7 @@ public sealed class HistoryStore
             try
             {
                 if (!System.IO.File.Exists(FilePath)) return;
+                if (new FileInfo(FilePath).Length > MaxHistoryFileBytes) { _data = new(); _perApp = new(); return; }
                 var json = System.IO.File.ReadAllText(FilePath);
                 // New nested shape first
                 var nested = JsonSerializer.Deserialize<HistoryFile>(json, JsonOpts);
@@ -167,9 +169,16 @@ public sealed class HistoryStore
             {
                 Directory.CreateDirectory(Dir);
                 var payload = new HistoryFile { Days = _data, Apps = _perApp };
-                var tmpPath = FilePath + ".tmp";
-                System.IO.File.WriteAllText(tmpPath, JsonSerializer.Serialize(payload, JsonOpts));
-                System.IO.File.Move(tmpPath, FilePath, overwrite: true);
+                var tmpPath = Path.Combine(Dir, $".usage-history-{Guid.NewGuid():N}.tmp");
+                try
+                {
+                    System.IO.File.WriteAllText(tmpPath, JsonSerializer.Serialize(payload, JsonOpts));
+                    System.IO.File.Move(tmpPath, FilePath, overwrite: true);
+                }
+                catch
+                {
+                    try { if (System.IO.File.Exists(tmpPath)) System.IO.File.Delete(tmpPath); } catch { }
+                }
             }
             catch { }
         }

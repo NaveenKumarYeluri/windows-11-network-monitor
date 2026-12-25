@@ -40,9 +40,10 @@ public static class WifiService
             try
             {
                 var count = Marshal.ReadInt32(listPtr);
+                if (count <= 0 || count > 256) return null;
                 for (var i = 0; i < count; i++)
                 {
-                    var info = listPtr + 8 + i * InterfaceInfoSize;
+                    var info = IntPtr.Add(listPtr, checked(8 + i * InterfaceInfoSize));
                     var guid = Marshal.PtrToStructure<Guid>(info);
                     if (WlanQueryInterface(handle, ref guid, WLAN_INTF_OPCODE_CURRENT_CONNECTION, IntPtr.Zero, out var size, out var dataPtr, IntPtr.Zero) != 0
                         || dataPtr == IntPtr.Zero || size < ConnAttrSize)
